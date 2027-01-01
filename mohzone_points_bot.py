@@ -530,7 +530,7 @@ async def menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     await update.message.reply_text(
-        "🕹️ MOHZONE POINTS\\n👇 اختر الخدمة التي تريدها:",
+        "🕹️ MOHZONE POINTS\n👇 اختر الخدمة التي تريدها:",
         reply_markup=home_keyboard(uid)
     )
 
@@ -704,7 +704,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         await context.bot.send_message(
             chat_id=uid,
-            text="🕹️ MOHZONE POINTS\\n👇 اختر الخدمة التي تريدها:",
+            text="🕹️ MOHZONE POINTS\n👇 اختر الخدمة التي تريدها:",
             reply_markup=home_keyboard(uid)
         )
 
@@ -753,9 +753,16 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 current_points = row[0] if row else 0
                 con.rollback()
                 name = q.from_user.first_name or "صديقي"
-                await q.message.reply_text(
-                    f"عفواً يا {name}، نقاطك الحالية: {current_points:g} نقطة.\\n"
-                    "هذه الخدمة تحتاج إلى نقطتين."
+                kb = InlineKeyboardMarkup([
+                    [InlineKeyboardButton("🎁 ربح النقاط", callback_data="earn_points")],
+                    [InlineKeyboardButton("🔙 الرئيسية", callback_data="home")]
+                ])
+                await q.edit_message_text(
+                    f"عذراً عزيزي {name} ❤️\n"
+                    f"رصيدك الحالي: {current_points:g} نقطة.\n"
+                    "تحتاج هذه الخدمة إلى نقطتين.\n"
+                    "يمكنك جمع النقاط من زر ربح النقاط.",
+                    reply_markup=kb
                 )
             else:
                 con.execute(
@@ -804,9 +811,16 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 current_points = row[0] if row else 0
                 con.rollback()
                 name = q.from_user.first_name or "صديقي"
-                await q.message.reply_text(
-                    f"عفواً يا {name}، نقاطك الحالية: {current_points:g} نقطة.\\n"
-                    "هذه الخدمة تحتاج إلى نقطة واحدة."
+                kb = InlineKeyboardMarkup([
+                    [InlineKeyboardButton("🎁 ربح النقاط", callback_data="earn_points")],
+                    [InlineKeyboardButton("🔙 الرئيسية", callback_data="home")]
+                ])
+                await q.edit_message_text(
+                    f"عذراً عزيزي {name} ❤️\n"
+                    f"رصيدك الحالي: {current_points:g} نقطة.\n"
+                    "تحتاج هذه الخدمة إلى نقطة واحدة.\n"
+                    "يمكنك جمع النقاط من زر ربح النقاط.",
+                    reply_markup=kb
                 )
             else:
                 con.execute(
@@ -1431,7 +1445,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 lines = ["👥 المستخدمون وأرصدتهم:", ""]
                 for user_id, points in rows:
                     lines.append(f"🆔 {user_id} — 💎 {points:g} نقطة")
-                await q.message.reply_text("\\n".join(lines))
+                await q.message.reply_text("\n".join(lines))
     elif data == "admin_promo_menu":
         if uid == ADMIN_ID:
             kb = InlineKeyboardMarkup([
@@ -1634,7 +1648,7 @@ async def qr_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data["awaiting_market_photo"] = False
         context.user_data["awaiting_market_description"] = True
         await update.message.reply_text(
-            "📝 أرسل وصف الإعلان الآن.\\n"
+            "📝 أرسل وصف الإعلان الآن.\n"
             "لا تضع كلمة مرور أو رمز تحقق."
         )
         return
@@ -2083,8 +2097,8 @@ async def text_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
             context.user_data.pop("admin_points_action", None)
             new_balance = balance + change
             await update.message.reply_text(
-                f"✅ تم {'إضافة' if action == 'add' else 'خصم'} {amount:g} نقطة.\\n"
-                f"🆔 المستخدم: {target_id}\\n"
+                f"✅ تم {'إضافة' if action == 'add' else 'خصم'} {amount:g} نقطة.\n"
+                f"🆔 المستخدم: {target_id}\n"
                 f"💎 الرصيد الجديد: {new_balance:g} نقطة."
             )
         except Exception:
@@ -2565,8 +2579,8 @@ async def text_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         try:
             await update.message.reply_text(
-                "✨ زخارفك جاهزة! اختر الشكل الذي يعجبك:\\n\\n"
-                + "\\n".join(f"{i}. {style}" for i, style in enumerate(styles, 1))
+                "✨ زخارفك جاهزة! اختر الشكل الذي يعجبك:\n\n"
+                + "\n".join(f"{i}. {style}" for i, style in enumerate(styles, 1))
             )
         except Exception:
             await update.message.reply_text(
@@ -2662,13 +2676,13 @@ async def text_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 return str(value) if value is not None else "غير متاح"
 
             caption = (
-                "📸 معلومات حساب إنستغرام\\n\\n"
-                f"👤 الاسم: {show(profile.full_name)}\\n"
-                f"🆔 المعرّف: {show(profile.userid)}\\n"
-                f"📛 اسم المستخدم: @{profile.username}\\n"
-                f"👥 المتابعون: {show(profile.followers)}\\n"
-                f"➡️ المتابَعون: {show(profile.followees)}\\n"
-                f"🖼️ المنشورات: {show(profile.mediacount)}\\n"
+                "📸 معلومات حساب إنستغرام\n\n"
+                f"👤 الاسم: {show(profile.full_name)}\n"
+                f"🆔 المعرّف: {show(profile.userid)}\n"
+                f"📛 اسم المستخدم: @{profile.username}\n"
+                f"👥 المتابعون: {show(profile.followers)}\n"
+                f"➡️ المتابَعون: {show(profile.followees)}\n"
+                f"🖼️ المنشورات: {show(profile.mediacount)}\n"
                 f"🔗 الرابط: https://www.instagram.com/{profile.username}/"
             )
 
@@ -2679,7 +2693,7 @@ async def text_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 )
             except Exception:
                 await update.message.reply_text(
-                    caption + "\\n\\n⚠️ تعذّر عرض صورة الحساب."
+                    caption + "\n\n⚠️ تعذّر عرض صورة الحساب."
                 )
 
         except Exception:
@@ -2795,13 +2809,13 @@ async def text_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             account_name = profile.get("uniqueId") or username
             caption = (
-                "🎵 معلومات حساب تيك توك\\n\\n"
-                f"👤 الاسم: {show(profile.get('nickname'))}\\n"
-                f"📛 اسم المستخدم: @{account_name}\\n"
-                f"🆔 المعرّف: {show(profile.get('id'))}\\n"
-                f"👥 المتابعون: {show(stats.get('followerCount'))}\\n"
-                f"➡️ المتابَعون: {show(stats.get('followingCount'))}\\n"
-                f"🎬 الفيديوهات: {show(stats.get('videoCount'))}\\n"
+                "🎵 معلومات حساب تيك توك\n\n"
+                f"👤 الاسم: {show(profile.get('nickname'))}\n"
+                f"📛 اسم المستخدم: @{account_name}\n"
+                f"🆔 المعرّف: {show(profile.get('id'))}\n"
+                f"👥 المتابعون: {show(stats.get('followerCount'))}\n"
+                f"➡️ المتابَعون: {show(stats.get('followingCount'))}\n"
+                f"🎬 الفيديوهات: {show(stats.get('videoCount'))}\n"
                 f"🔗 الرابط: https://www.tiktok.com/@{account_name}"
             )
 
@@ -2814,7 +2828,7 @@ async def text_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     )
                 except Exception:
                     await update.message.reply_text(
-                        caption + "\\n\\n⚠️ تعذّر عرض صورة الحساب."
+                        caption + "\n\n⚠️ تعذّر عرض صورة الحساب."
                     )
             else:
                 await update.message.reply_text(caption)
