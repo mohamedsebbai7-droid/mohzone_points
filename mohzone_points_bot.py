@@ -301,65 +301,93 @@ async def restore_previous_page(q, context):
 
 
 def home_keyboard(user_id):
-    rows = [
-        [
-            InlineKeyboardButton("🆔 المعرّف الخاص بي", callback_data="identity"),
-            InlineKeyboardButton("🛡️ دليل الأمان الرقمي", callback_data="security_guide")
+    lang = lang_of(user_id)
+
+    labels = {
+        "ar": [
+            "🆔 المعرّف الخاص بي", "🛡️ دليل الأمان الرقمي",
+            "📞 اتصال أي رقم", "📸 معلومات إنستغرام",
+            "🎵 معلومات تيك توك", "🎁 ربح النقاط",
+            "🎬 مشاهدة الأفلام", "📱 كاشف الأرقام",
+            "📷 قارئ QR", "🔳 إنشاء باركود QR",
+            "💰 نقاطي", "🔐 مولّد كلمات المرور",
+            "🚀 نقاط التشغيل", "✨ زخرفة النصوص",
+            "🔁 تكرار النصوص", "🔎 البحث عن الحساب بالآيدي",
+            "🔗 رابط الدردشة السريع", "📜 شروط استخدام البوت",
+            "🎬 تحميل فيديوهات السوشيال ميديا", "♥ شكر خاص",
+            "👨‍💻 التواصل مع المطورين", "🛠️ الإبلاغ عن مشكلة",
+            "💡 اقتراحات على البوت", "🛒 المتجر", "⚙️ لوحة الإدارة"
         ],
-        [
-            InlineKeyboardButton("📞 اتصال أي رقم", callback_data="call_phone")
+        "en": [
+            "🆔 My ID", "🛡️ Digital Safety Guide",
+            "📞 Call Any Number", "📸 Instagram Info",
+            "🎵 TikTok Info", "🎁 Earn Points",
+            "🎬 Watch Movies", "📱 Number Detector",
+            "📷 QR Scanner", "🔳 Create QR Code",
+            "💰 My Points", "🔐 Password Generator",
+            "🚀 نقاط التشغيل", "✨ Text Decoration",
+            "🔁 Repeat Text", "🔎 Search Account by ID",
+            "🔗 Quick Chat Link", "📜 Terms of Use",
+            "🎬 Download Social Videos", "♥ Special Thanks",
+            "👨‍💻 Contact Developers", "🛠️ Report a Problem",
+            "💡 Suggestions", "🛒 Store", "⚙️ Admin Panel"
         ],
-        [
-            InlineKeyboardButton("📸 معلومات إنستغرام", callback_data="instagram_info"),
-            InlineKeyboardButton("🎵 معلومات تيك توك", callback_data="tiktok_info")
-        ],
-        [
-            InlineKeyboardButton("🎁 ربح النقاط", callback_data="earn_points")
-        ],
-        [
-            InlineKeyboardButton("🎬 مشاهدة الأفلام", callback_data="watch_movies"),
-            InlineKeyboardButton("📱 كاشف الأرقام", callback_data="number_detector")
-        ],
-        [
-            InlineKeyboardButton("📷 قارئ QR", callback_data="qr_scan"),
-            InlineKeyboardButton("🔳 إنشاء باركود QR", callback_data="create_qr")
-        ],
-        [
-            InlineKeyboardButton("💰 نقاطي", callback_data="balance")
-        ],
-        [
-            InlineKeyboardButton("🔐 مولّد كلمات المرور", callback_data="password_generator")
-        ],
-        [
-            InlineKeyboardButton("🌐 تغيير اللغة", callback_data="language")
-        ],
-        [
-            InlineKeyboardButton("✨ زخرفة النصوص", callback_data="text_decorate"),
-            InlineKeyboardButton("🔁 تكرار النصوص", callback_data="repeat_texts")
-        ],
-        [
-            InlineKeyboardButton("🔎 البحث عن الحساب بالآيدي", callback_data="search_telegram_id"),
-            InlineKeyboardButton("🔗 رابط الدردشة السريع", callback_data="quick_chat_link")
-        ],
-        [
-            InlineKeyboardButton("📜 شروط استخدام البوت", callback_data="terms"),
-            InlineKeyboardButton("🎬 تحميل فيديوهات السوشيال ميديا", callback_data="video_download")
-        ],
-        [
-            InlineKeyboardButton("♥ شكر خاص", callback_data="special_thanks"),
-            InlineKeyboardButton("👨‍💻 التواصل مع المطورين", callback_data="contact_developers")
-        ],
-        [
-            InlineKeyboardButton("🛠️ الإبلاغ عن مشكلة", callback_data="report_problem"),
-            InlineKeyboardButton("💡 اقتراحات على البوت", callback_data="suggest_bot")
-        ],
-        [
-            InlineKeyboardButton("🛒 المتجر", callback_data="store")
+        "fr": [
+            "🆔 Mon identifiant", "🛡️ Guide de sécurité numérique",
+            "📞 Appeler un numéro", "📸 Infos Instagram",
+            "🎵 Infos TikTok", "🎁 Gagner des points",
+            "🎬 Regarder des films", "📱 Détecteur de numéros",
+            "📷 Scanner QR", "🔳 Créer un code QR",
+            "💰 Mes points", "🔐 Générateur de mots de passe",
+            "🚀 نقاط التشغيل", "✨ Décoration de texte",
+            "🔁 Répéter le texte", "🔎 Rechercher par identifiant",
+            "🔗 Lien de discussion rapide", "📜 Conditions d'utilisation",
+            "🎬 Télécharger des vidéos", "♥ Remerciements",
+            "👨‍💻 Contacter les développeurs", "🛠️ Signaler un problème",
+            "💡 Suggestions", "🛒 Boutique", "⚙️ Administration"
         ]
+    }
+
+    L = labels.get(lang, labels["ar"])
+    callbacks = [
+        "identity", "security_guide", "call_phone", "instagram_info",
+        "tiktok_info", "earn_points", "watch_movies", "number_detector",
+        "qr_scan", "create_qr", "balance", "password_generator",
+        "points_operation", "text_decorate", "repeat_texts",
+        "search_telegram_id", "quick_chat_link", "terms",
+        "video_download", "special_thanks", "contact_developers",
+        "report_problem", "suggest_bot", "store", "admin"
+    ]
+
+    rows = [
+        [InlineKeyboardButton(L[0], callback_data=callbacks[0]),
+         InlineKeyboardButton(L[1], callback_data=callbacks[1])],
+        [InlineKeyboardButton(L[2], callback_data=callbacks[2])],
+        [InlineKeyboardButton(L[3], callback_data=callbacks[3]),
+         InlineKeyboardButton(L[4], callback_data=callbacks[4])],
+        [InlineKeyboardButton(L[5], callback_data=callbacks[5])],
+        [InlineKeyboardButton(L[6], callback_data=callbacks[6]),
+         InlineKeyboardButton(L[7], callback_data=callbacks[7])],
+        [InlineKeyboardButton(L[8], callback_data=callbacks[8]),
+         InlineKeyboardButton(L[9], callback_data=callbacks[9])],
+        [InlineKeyboardButton(L[10], callback_data=callbacks[10])],
+        [InlineKeyboardButton(L[11], callback_data=callbacks[11])],
+        [InlineKeyboardButton(L[12], callback_data=callbacks[12])],
+        [InlineKeyboardButton(L[13], callback_data=callbacks[13]),
+         InlineKeyboardButton(L[14], callback_data=callbacks[14])],
+        [InlineKeyboardButton(L[15], callback_data=callbacks[15]),
+         InlineKeyboardButton(L[16], callback_data=callbacks[16])],
+        [InlineKeyboardButton(L[17], callback_data=callbacks[17]),
+         InlineKeyboardButton(L[18], callback_data=callbacks[18])],
+        [InlineKeyboardButton(L[19], callback_data=callbacks[19]),
+         InlineKeyboardButton(L[20], callback_data=callbacks[20])],
+        [InlineKeyboardButton(L[21], callback_data=callbacks[21]),
+         InlineKeyboardButton(L[22], callback_data=callbacks[22])],
+        [InlineKeyboardButton(L[23], callback_data=callbacks[23])]
     ]
 
     if user_id == ADMIN_ID:
-        rows.append([InlineKeyboardButton("⚙️ لوحة الإدارة", callback_data="admin")])
+        rows.append([InlineKeyboardButton(L[24], callback_data=callbacks[24])])
 
     return InlineKeyboardMarkup(rows)
 
@@ -490,8 +518,6 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     con = db()
-    con.execute("UPDATE users SET lang='ar' WHERE user_id=?", (uid,))
-    con.commit()
     con.close()
     con = db()
     points = con.execute(
@@ -565,6 +591,79 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 reply_markup=consent_keyboard()
             )
             return
+
+    if data == "points_operation":
+        kb = InlineKeyboardMarkup([
+            [InlineKeyboardButton("✅ نعم، متابعة", callback_data="points_operation_confirm")],
+            [InlineKeyboardButton("❌ لا، إلغاء", callback_data="points_operation_cancel")]
+        ])
+        await q.edit_message_text(
+            "🚀 نقاط التشغيل\n\n"
+            "هل أنت متأكد من المتابعة؟\n"
+            "سيتم خصم 10 نقاط من رصيدك عند الموافقة.",
+            reply_markup=kb
+        )
+        return
+
+    elif data == "points_operation_cancel":
+        await q.edit_message_text("❌ تم إلغاء العملية. لم يتم خصم أي نقاط.")
+        return
+
+    elif data == "points_operation_confirm":
+        con = db()
+        try:
+            con.execute("BEGIN IMMEDIATE")
+            row = con.execute(
+                "SELECT points FROM users WHERE user_id=?", (uid,)
+            ).fetchone()
+            balance = row[0] if row else 0
+
+            if balance < 10:
+                con.rollback()
+                await q.edit_message_text(
+                    "عذراً عزيزي، هذا العرض يتطلب 10 نقاط.\n"
+                    f"💎 رصيدك الحالي: {balance:g} نقطة."
+                )
+                return
+
+            con.execute(
+                "UPDATE users SET points=points-10 WHERE user_id=? AND points>=10",
+                (uid,)
+            )
+            if con.execute("SELECT changes()").fetchone()[0] != 1:
+                con.rollback()
+                await q.edit_message_text("عذراً، رصيدك غير كافٍ لإتمام العملية.")
+                return
+
+            con.execute(
+                """INSERT INTO points_history
+                (user_id, admin_id, amount, transaction_type, reason, created_at)
+                VALUES (?, NULL, -10, 'service', ?, ?)""",
+                (uid, "صندوق نقاط التشغيل", datetime.now(timezone.utc).isoformat())
+            )
+            con.commit()
+
+            kb = InlineKeyboardMarkup([
+                [InlineKeyboardButton("🤖 بوت التليجرام", url="https://t.me/PlayQuestsGoogleBot")],
+                [InlineKeyboardButton("📲 فتح التطبيق الآن", url="https://app.astahub.site/open")],
+                [InlineKeyboardButton("⬇️ تثبيت التطبيق", url="https://app.astahub.site/download")]
+            ])
+            await q.edit_message_text(
+                "🚀 تطبيق Quest Google التجريبي للأندرويد\n"
+                "━━━━━━━━━━━━━━━━━━━━━━\n"
+                "يمكنك زيارة صفحة التطبيق أو تنزيل ملف APK من الروابط أدناه.\n\n"
+                "⚠️ تنبيه: التطبيق ورابط التحميل من مصدر خارجي. "
+                "لم يتم التحقق من سلامة الملف أو اعتماده من Google. "
+                "لا تتجاوز تحذيرات أمان أندرويد.\n\n"
+                f"✅ تم خصم 10 نقاط. رصيدك المتبقي: {balance - 10:g} نقطة.",
+                reply_markup=kb
+            )
+        except Exception:
+            con.rollback()
+            await q.message.reply_text("⚠️ حدث خطأ، لم تكتمل العملية. حاول مجدداً.")
+        finally:
+            con.close()
+        return
 
     if data == "password_generator":
         import secrets
@@ -742,7 +841,6 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "check_subscription":
         if uid == ADMIN_ID or await check_subscription(uid, context):
             reward_referral(uid)
-            con.execute("UPDATE users SET lang='ar' WHERE user_id=?", (uid,))
             con.commit()
 
             if uid != ADMIN_ID and not has_accepted_terms(uid):
