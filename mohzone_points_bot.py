@@ -750,10 +750,12 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             ).fetchone()
 
             if not row or row[0] < 2:
+                current_points = row[0] if row else 0
                 con.rollback()
-                await q.answer(
-                    "❌ تحتاج إلى نقطتين على الأقل لاستخدام الخدمة.",
-                    show_alert=True
+                name = q.from_user.first_name or "صديقي"
+                await q.message.reply_text(
+                    f"عفواً يا {name}، نقاطك الحالية: {current_points:g} نقطة.\\n"
+                    "هذه الخدمة تحتاج إلى نقطتين."
                 )
             else:
                 con.execute(
@@ -799,10 +801,12 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             ).fetchone()
 
             if not row or row[0] < 1:
+                current_points = row[0] if row else 0
                 con.rollback()
-                await q.answer(
-                    "❌ تحتاج إلى نقطة واحدة على الأقل لاستخدام الخدمة.",
-                    show_alert=True
+                name = q.from_user.first_name or "صديقي"
+                await q.message.reply_text(
+                    f"عفواً يا {name}، نقاطك الحالية: {current_points:g} نقطة.\\n"
+                    "هذه الخدمة تحتاج إلى نقطة واحدة."
                 )
             else:
                 con.execute(
