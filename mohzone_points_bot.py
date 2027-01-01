@@ -210,11 +210,10 @@ def ensure_user(user_id):
     return row
 
 def lang_of(user_id):
-    return ensure_user(user_id)[0]
+    return "ar"
 
 def t(user_id, key, **kwargs):
-    lang = lang_of(user_id)
-    return TEXT[lang].get(key, TEXT["en"].get(key, key)).format(**kwargs)
+    return TEXT["ar"].get(key, key).format(**kwargs)
 
 def save_previous_page(context, message):
     content = message.text if message.text is not None else message.caption
@@ -881,18 +880,6 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             reply_markup=home_keyboard(uid)
         )
 
-    elif data.startswith("lang_"):
-        lang = data[-2:]
-        con.execute("UPDATE users SET lang=? WHERE user_id=?", (lang, uid))
-        con.commit()
-        await q.message.reply_text(t(uid, "language"), reply_markup=home_keyboard(uid))
-    elif data == "language":
-        kb = InlineKeyboardMarkup([
-            [InlineKeyboardButton("🇩🇿 العربية", callback_data="lang_ar")],
-            [InlineKeyboardButton("🇬🇧 English", callback_data="lang_en")],
-            [InlineKeyboardButton("🇫🇷 Français", callback_data="lang_fr")],
-        ])
-        await q.edit_message_text(t(uid, "choose"), reply_markup=kb)
     elif data == "balance":
         points = con.execute(
             "SELECT points FROM users WHERE user_id=?", (uid,)
