@@ -18,7 +18,7 @@ import ipaddress
 from io import BytesIO
 from urllib.parse import urlparse
 from PIL import Image
-from pyzbar.pyzbar import decode
+import zxingcpp
 from datetime import datetime, timezone
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import (
@@ -1680,7 +1680,7 @@ async def qr_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await file.download_to_memory(out=image_data)
         image_data.seek(0)
 
-        results = decode(Image.open(image_data))
+        results = zxingcpp.read_barcodes(Image.open(image_data))
 
         if not results:
             await update.message.reply_text(
@@ -1690,7 +1690,7 @@ async def qr_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
         reports = []
         for i, result in enumerate(results, 1):
-            value = result.data.decode("utf-8", errors="replace").strip()
+            value = result.text.strip()
             parsed = urlparse(value)
             warnings = []
 
