@@ -328,6 +328,12 @@ def home_keyboard(user_id):
             InlineKeyboardButton("💰 نقاطي", callback_data="balance")
         ],
         [
+            InlineKeyboardButton("🔐 مولّد كلمات المرور", callback_data="password_generator")
+        ],
+        [
+            InlineKeyboardButton("🌐 تغيير اللغة", callback_data="language")
+        ],
+        [
             InlineKeyboardButton("✨ زخرفة النصوص", callback_data="text_decorate"),
             InlineKeyboardButton("🔁 تكرار النصوص", callback_data="repeat_texts")
         ],
@@ -559,6 +565,75 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 reply_markup=consent_keyboard()
             )
             return
+
+    if data == "password_generator":
+        import secrets
+        import string
+
+        con = db()
+        try:
+            con.execute("BEGIN IMMEDIATE")
+            row = con.execute(
+                "SELECT points FROM users WHERE user_id=?", (uid,)
+            ).fetchone()
+
+            if not row or row[0] < 1:
+                balance = row[0] if row else 0
+                con.rollback()
+                await q.message.reply_text(
+                    f"❌ رصيدك غير كافٍ.\n"
+                    f"💎 رصيدك الحالي: {balance:g} نقطة.\n"
+                    "🎁 يمكنك ربح النقاط من القائمة الرئيسية."
+                )
+                return
+
+            alphabet = string.ascii_letters + string.digits + "!@#$%^&*_-+="
+            passwords = [
+                "".join(secrets.choice(alphabet) for _ in range(20))
+                for _ in range(30)
+            ]
+
+            message = (
+                "🔐 مولّد كلمات المرور القوية\n\n"
+                "إليك 30 كلمة مرور عشوائية جديدة. "
+                "كل كلمة تتكون من 20 خانة وتضم حروفاً وأرقاماً ورموزاً.\n\n"
+                + "\n".join(
+                    f"{i}. {password}"
+                    for i, password in enumerate(passwords, 1)
+                )
+                + "\n\n⚠️ احفظ كلمات المرور في مكان آمن ولا تشاركها."
+            )
+
+            await q.message.reply_text(message)
+
+            con.execute(
+                "UPDATE users SET points=points-1 WHERE user_id=?",
+                (uid,)
+            )
+            con.execute(
+                """INSERT INTO points_history
+                (user_id, admin_id, amount, transaction_type, reason, created_at)
+                VALUES (?, NULL, -1, 'service', ?, ?)""",
+                (uid, "توليد 30 كلمة مرور", datetime.now(timezone.utc).isoformat())
+            )
+            con.commit()
+
+            balance = con.execute(
+                "SELECT points FROM users WHERE user_id=?", (uid,)
+            ).fetchone()[0]
+
+            await q.message.reply_text(
+                "✅ تم خصم نقطة واحدة مقابل إنشاء كلمات المرور.\n"
+                f"💎 رصيدك الآن: {balance:g} نقطة."
+            )
+        except Exception:
+            con.rollback()
+            await q.message.reply_text(
+                "⚠️ حدث خطأ أثناء تنفيذ الخدمة. يرجى المحاولة لاحقاً."
+            )
+        finally:
+            con.close()
+        return
 
     if data == "back":
         await restore_previous_page(q, context)
