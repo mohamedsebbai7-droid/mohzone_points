@@ -6,6 +6,9 @@ MOHZONE POINTS Telegram bot
 - Never put your Telegram bot token in this file or share it in chat.
 """
 import qrcode
+from langdetect import detect, DetectorFactory
+from deep_translator import GoogleTranslator
+DetectorFactory.seed = 0
 import yt_dlp
 import instaloader
 import asyncio
@@ -300,93 +303,43 @@ async def restore_previous_page(q, context):
 
 
 def home_keyboard(user_id):
-    lang = lang_of(user_id)
-
-    labels = {
-        "ar": [
-            "🆔 المعرّف الخاص بي", "🛡️ دليل الأمان الرقمي",
-            "📞 اتصال أي رقم", "📸 معلومات إنستغرام",
-            "🎵 معلومات تيك توك", "🎁 ربح النقاط",
-            "🎬 مشاهدة الأفلام", "📱 كاشف الأرقام",
-            "📷 قارئ QR", "🔳 إنشاء باركود QR",
-            "💰 نقاطي", "🔐 مولّد كلمات المرور",
-            "🚀 نقاط التشغيل", "✨ زخرفة النصوص",
-            "🔁 تكرار النصوص", "🔎 البحث عن الحساب بالآيدي",
-            "🔗 رابط الدردشة السريع", "📜 شروط استخدام البوت",
-            "🎬 تحميل فيديوهات السوشيال ميديا", "♥ شكر خاص",
-            "👨‍💻 التواصل مع المطورين", "🛠️ الإبلاغ عن مشكلة",
-            "💡 اقتراحات على البوت", "🛒 المتجر", "⚙️ لوحة الإدارة"
-        ],
-        "en": [
-            "🆔 My ID", "🛡️ Digital Safety Guide",
-            "📞 Call Any Number", "📸 Instagram Info",
-            "🎵 TikTok Info", "🎁 Earn Points",
-            "🎬 Watch Movies", "📱 Number Detector",
-            "📷 QR Scanner", "🔳 Create QR Code",
-            "💰 My Points", "🔐 Password Generator",
-            "🚀 نقاط التشغيل", "✨ Text Decoration",
-            "🔁 Repeat Text", "🔎 Search Account by ID",
-            "🔗 Quick Chat Link", "📜 Terms of Use",
-            "🎬 Download Social Videos", "♥ Special Thanks",
-            "👨‍💻 Contact Developers", "🛠️ Report a Problem",
-            "💡 Suggestions", "🛒 Store", "⚙️ Admin Panel"
-        ],
-        "fr": [
-            "🆔 Mon identifiant", "🛡️ Guide de sécurité numérique",
-            "📞 Appeler un numéro", "📸 Infos Instagram",
-            "🎵 Infos TikTok", "🎁 Gagner des points",
-            "🎬 Regarder des films", "📱 Détecteur de numéros",
-            "📷 Scanner QR", "🔳 Créer un code QR",
-            "💰 Mes points", "🔐 Générateur de mots de passe",
-            "🚀 نقاط التشغيل", "✨ Décoration de texte",
-            "🔁 Répéter le texte", "🔎 Rechercher par identifiant",
-            "🔗 Lien de discussion rapide", "📜 Conditions d'utilisation",
-            "🎬 Télécharger des vidéos", "♥ Remerciements",
-            "👨‍💻 Contacter les développeurs", "🛠️ Signaler un problème",
-            "💡 Suggestions", "🛒 Boutique", "⚙️ Administration"
-        ]
-    }
-
-    L = labels.get(lang, labels["ar"])
-    callbacks = [
-        "identity", "security_guide", "call_phone", "instagram_info",
-        "tiktok_info", "earn_points", "watch_movies", "number_detector",
-        "qr_scan", "create_qr", "balance", "password_generator",
-        "points_operation", "text_decorate", "repeat_texts",
-        "search_telegram_id", "quick_chat_link", "terms",
-        "video_download", "special_thanks", "contact_developers",
-        "report_problem", "suggest_bot", "store", "admin"
+    buttons = [
+        ("🚀 نقاط التشغيل", "points_operation"),
+        ("🌐 الترجمة", "translate"),
+        ("🔐 مولّد كلمات المرور", "password_generator"),
+        ("💰 نقاطي", "balance"),
+        ("🆔 المعرّف الخاص بي", "identity"),
+        ("🛡️ دليل الأمان الرقمي", "security_guide"),
+        ("🎁 ربح النقاط", "earn_points"),
+        ("📞 اتصال أي رقم", "call_phone"),
+        ("📸 معلومات إنستغرام", "instagram_info"),
+        ("🎵 معلومات تيك توك", "tiktok_info"),
+        ("🎬 مشاهدة الأفلام", "watch_movies"),
+        ("📱 كاشف الأرقام", "number_detector"),
+        ("📷 قارئ QR", "qr_scan"),
+        ("🔳 إنشاء باركود QR", "create_qr"),
+        ("✨ زخرفة النصوص", "text_decorate"),
+        ("🔁 تكرار النصوص", "repeat_texts"),
+        ("🔎 البحث عن الحساب بالآيدي", "search_telegram_id"),
+        ("🔗 رابط الدردشة السريع", "quick_chat_link"),
+        ("📜 شروط استخدام البوت", "terms"),
+        ("🎬 تحميل فيديوهات السوشيال ميديا", "video_download"),
+        ("♥ شكر خاص", "special_thanks"),
+        ("👨‍💻 التواصل مع المطورين", "contact_developers"),
+        ("🛠️ الإبلاغ عن مشكلة", "report_problem"),
+        ("💡 اقتراحات على البوت", "suggest_bot"),
+        ("🛒 المتجر", "store"),
     ]
 
     rows = [
-        [InlineKeyboardButton(L[0], callback_data=callbacks[0]),
-         InlineKeyboardButton(L[1], callback_data=callbacks[1])],
-        [InlineKeyboardButton(L[2], callback_data=callbacks[2])],
-        [InlineKeyboardButton(L[3], callback_data=callbacks[3]),
-         InlineKeyboardButton(L[4], callback_data=callbacks[4])],
-        [InlineKeyboardButton(L[5], callback_data=callbacks[5])],
-        [InlineKeyboardButton(L[6], callback_data=callbacks[6]),
-         InlineKeyboardButton(L[7], callback_data=callbacks[7])],
-        [InlineKeyboardButton(L[8], callback_data=callbacks[8]),
-         InlineKeyboardButton(L[9], callback_data=callbacks[9])],
-        [InlineKeyboardButton(L[10], callback_data=callbacks[10])],
-        [InlineKeyboardButton(L[11], callback_data=callbacks[11])],
-        [InlineKeyboardButton(L[12], callback_data=callbacks[12])],
-        [InlineKeyboardButton(L[13], callback_data=callbacks[13]),
-         InlineKeyboardButton(L[14], callback_data=callbacks[14])],
-        [InlineKeyboardButton(L[15], callback_data=callbacks[15]),
-         InlineKeyboardButton(L[16], callback_data=callbacks[16])],
-        [InlineKeyboardButton(L[17], callback_data=callbacks[17]),
-         InlineKeyboardButton(L[18], callback_data=callbacks[18])],
-        [InlineKeyboardButton(L[19], callback_data=callbacks[19]),
-         InlineKeyboardButton(L[20], callback_data=callbacks[20])],
-        [InlineKeyboardButton(L[21], callback_data=callbacks[21]),
-         InlineKeyboardButton(L[22], callback_data=callbacks[22])],
-        [InlineKeyboardButton(L[23], callback_data=callbacks[23])]
+        [InlineKeyboardButton(text, callback_data=callback)]
+        for text, callback in buttons
     ]
 
     if user_id == ADMIN_ID:
-        rows.append([InlineKeyboardButton(L[24], callback_data=callbacks[24])])
+        rows.append([
+            InlineKeyboardButton("⚙️ لوحة الإدارة", callback_data="admin")
+        ])
 
     return InlineKeyboardMarkup(rows)
 
@@ -575,6 +528,9 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ensure_user(uid)
     data = q.data
 
+    if data != "translate" and not data.startswith("translate_to_"):
+        context.user_data.pop("awaiting_translation_text", None)
+
     if uid != ADMIN_ID and data not in ("check_subscription", "accept_terms"):
         if not await check_subscription(uid, context):
             await q.message.reply_text(
@@ -591,7 +547,69 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             )
             return
 
-    if data == "points_operation":
+    if data == "translate":
+        context.user_data.pop("translation_text", None)
+        context.user_data.pop("translation_source", None)
+        context.user_data["awaiting_translation_text"] = True
+        await q.edit_message_text(
+            "🌐 أرسل النص الذي تريد ترجمته. سأحدد لغته تلقائياً."
+        )
+        return
+
+    elif data.startswith("translate_to_"):
+        target = data.replace("translate_to_", "", 1)
+        source = context.user_data.get("translation_source")
+        original = context.user_data.get("translation_text")
+
+        if target not in ("ar", "en", "fr") or not original or not source:
+            await q.edit_message_text(
+                "❌ انتهت عملية الترجمة. أرسل النص من جديد.",
+                reply_markup=home_keyboard(uid)
+            )
+            return
+
+        try:
+            translated = await asyncio.to_thread(
+                GoogleTranslator(source=source, target=target).translate,
+                original
+            )
+            context.user_data.pop("translation_text", None)
+            context.user_data.pop("translation_source", None)
+            result = f"🌐 الترجمة:\n\n{translated}"
+            for start in range(0, len(result), 3900):
+                await q.message.reply_text(
+                    result[start:start + 3900],
+                    reply_markup=home_keyboard(uid) if start + 3900 >= len(result) else None
+                )
+            try:
+                await q.delete_message()
+            except Exception:
+                pass
+        except Exception:
+            await q.edit_message_text(
+                "❌ تعذرت الترجمة حالياً. حاول مرة أخرى.",
+                reply_markup=home_keyboard(uid)
+            )
+        return
+
+    elif data == "admin_user_count":
+        if uid != ADMIN_ID:
+            await q.answer("هذه الخاصية للمدير فقط.", show_alert=True)
+            return
+        count_con = db()
+        try:
+            count = count_con.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        finally:
+            count_con.close()
+        await q.edit_message_text(
+            f"👥 عدد المستخدمين المسجلين: {count}",
+            reply_markup=InlineKeyboardMarkup([[
+                InlineKeyboardButton("🔙 لوحة الإدارة", callback_data="admin")
+            ]])
+        )
+        return
+
+    elif data == "points_operation":
         kb = InlineKeyboardMarkup([
             [InlineKeyboardButton("✅ نعم، متابعة", callback_data="points_operation_confirm")],
             [InlineKeyboardButton("❌ لا، إلغاء", callback_data="points_operation_cancel")]
@@ -734,7 +752,25 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     if data == "back":
-        await restore_previous_page(q, context)
+        restored = await restore_previous_page(q, context)
+        if not restored:
+            if uid == ADMIN_ID:
+                kb = InlineKeyboardMarkup([
+                    [InlineKeyboardButton(t(uid, "add"), callback_data="admin_add")],
+                    [InlineKeyboardButton(t(uid, "list"), callback_data="admin_list")],
+                    [InlineKeyboardButton(t(uid, "pending"), callback_data="admin_pending")],
+                    [InlineKeyboardButton("🎟️ إنشاء كود برومو", callback_data="admin_promo_menu")],
+                    [InlineKeyboardButton("💎 إدارة نقاط المستخدمين", callback_data="admin_points")],
+                    [InlineKeyboardButton("📩 بلاغات المستخدمين", callback_data="admin_reports")],
+                    [InlineKeyboardButton("💡 اقتراحات المستخدمين", callback_data="admin_suggestions")],
+                    [InlineKeyboardButton("📦 إعلانات السوق المعلقة", callback_data="market_pending")],
+                    [InlineKeyboardButton("🛍️ إدارة أقسام المتجر", callback_data="admin_store_sections")],
+                    [InlineKeyboardButton("👁️ معاينة الاشتراك الإجباري", callback_data="preview_subscription")],
+                    [InlineKeyboardButton("👥 عدد المستخدمين", callback_data="admin_user_count")],
+                ])
+                await q.edit_message_text(t(uid, "admin"), reply_markup=kb)
+            else:
+                await q.edit_message_text("🕹️ القائمة الرئيسية", reply_markup=home_keyboard(uid))
         return
 
     con = db()
@@ -1169,9 +1205,6 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     elif data in ("market_sell", "market_post_exchange"):
         user = q.from_user
-        if not user.username:
-            await q.answer("يجب إضافة اسم مستخدم تيليجرام أولاً.", show_alert=True)
-            return
         context.user_data["market_ad_type"] = (
             "sell" if data == "market_sell" else "exchange"
         )
@@ -1438,6 +1471,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 [InlineKeyboardButton("📦 إعلانات السوق المعلقة", callback_data="market_pending")],
                 [InlineKeyboardButton("🛍️ إدارة أقسام المتجر", callback_data="admin_store_sections")],
                 [InlineKeyboardButton("👁️ معاينة الاشتراك الإجباري", callback_data="preview_subscription")],
+                [InlineKeyboardButton("👥 عدد المستخدمين", callback_data="admin_user_count")],
             ])
             await q.edit_message_text(t(uid, "admin"), reply_markup=kb)
     elif data == "admin_store_sections":
@@ -1743,8 +1777,12 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         con.commit()
         await q.answer("تم خصم نقطة واحدة.")
+        contact_link = (
+            f"https://t.me/{username}" if username
+            else f"tg://user?id={seller_id}"
+        )
         await q.message.reply_text(
-            f"📩 رابط التواصل مع البائع: https://t.me/{username}\n"
+            f"📩 للتواصل مع البائع: {contact_link}\n"
             "💎 تم خصم نقطة واحدة."
         )
 
@@ -1936,6 +1974,45 @@ async def qr_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def text_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
+
+    if context.user_data.get("awaiting_translation_text"):
+        original = (update.message.text or "").strip()
+        if not original:
+            await update.message.reply_text("❌ أرسل نصاً صالحاً للترجمة.")
+            return
+        if len(original) > 3500:
+            await update.message.reply_text("❌ النص طويل جداً. أرسل نصاً لا يتجاوز 3500 حرف.")
+            return
+        try:
+            source = await asyncio.to_thread(detect, original)
+        except Exception:
+            await update.message.reply_text("❌ لم أتمكن من تحديد لغة النص. أرسل نصاً أوضح.")
+            return
+
+        if source not in ("ar", "en", "fr"):
+            await update.message.reply_text(
+                "❌ اللغات المدعومة هي العربية والإنجليزية والفرنسية فقط. أرسل نصاً بإحدى هذه اللغات."
+            )
+            return
+
+        context.user_data["translation_text"] = original
+        context.user_data["translation_source"] = source
+        context.user_data.pop("awaiting_translation_text", None)
+
+        targets = {
+            "ar": [("🇬🇧 الإنجليزية", "en"), ("🇫🇷 الفرنسية", "fr")],
+            "en": [("🇸🇦 العربية", "ar"), ("🇫🇷 الفرنسية", "fr")],
+            "fr": [("🇸🇦 العربية", "ar"), ("🇬🇧 الإنجليزية", "en")],
+        }
+        keyboard = [
+            [InlineKeyboardButton(label, callback_data=f"translate_to_{code}")]
+            for label, code in targets[source]
+        ]
+        await update.message.reply_text(
+            "✅ تم تحديد لغة النص. اختر اللغة التي تريد الترجمة إليها:",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
+        return
 
     if context.user_data.get("awaiting_store_name"):
         if uid != ADMIN_ID:
